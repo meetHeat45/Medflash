@@ -35,3 +35,8 @@ The app stores its library and profile locally in the browser on this device. Th
 ## Validation performed
 
 JavaScript syntax, manifest JSON parsing, ZIP integrity and archive contents are checked before delivery. A live browser/device end-to-end test has not been performed; please verify on your Android device after deployment.
+
+
+## v2.1.1 update — welcome gate removed
+
+The trial welcome/activation screen has been removed. MEDFLASH now opens directly to the app. No trial activation key, login, or verification step is required. Existing local profile, decks, cards, review history, and progress data are not cleared. Service-worker cache updated to v15.
