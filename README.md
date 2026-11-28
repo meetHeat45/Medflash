@@ -1,21 +1,23 @@
-# MEDFLASH v0.6 — Complete Upgrade
+# MEDFLASH v1.0 — Local-first MBBS flashcards
 
-Mobile-first flashcard PWA. Upload the four files in this folder to the root of the existing GitHub repository, replacing files with the same names. Keep your JSON backup before upgrading.
+Mobile-first Progressive Web App built from the supplied MEDFLASH v0.6 files.
 
 ## Included
-- Compact home header and responsive dashboard
-- Profile menu, local prototype account registration/sign-in, and account details
-- Local appearance preferences: light/dark/system, accent colour, font size, daily target
-- Deck question bank with clickable All/Solved/Skipped/Wrong/Bookmarked statistic tiles (no duplicate filter row)
-- Separate Question Bank and Study Due actions
-- Solved/Skip/Wrong review flow; wrong cards retry once at end of session and remain due tomorrow
-- Bookmarks independent of review status
-- JSON backup includes decks, cards, review history, preferences and display profile; restore remains compatible with earlier JSON backups
+- Local-only display profile: no email, username, password, sign-in or cloud account.
+- Year-wise MBBS subject library and custom subjects/decks.
+- Dedicated deck question banks, clickable status tiles, separate Study Due action.
+- Solved / Skip / Wrong review flow, one end-of-session retry round for wrong cards, and wrong cards due tomorrow.
+- Bookmarks independent of scheduling and JSON backup/restore.
+- Card metadata: topic, difficulty, card format, MCQ option text, tags and textbook reference.
+- Global card search.
+- Custom sessions: due, wrong, bookmarked, difficult, random or all.
+- Exam practice mode with a 20-minute timer and answer reveal after submission.
+- Weak-topic and mistake-attempt overview.
+- Light/dark/system theme, accent colour, font size and daily target settings.
+- Updated service-worker cache version.
 
-## Important limitations
-- Account creation/sign-in is a local-device prototype only. It is not secure authentication, does not protect data from someone with device/browser access, and does not sync between devices. Do not use a real or reused password. Production release requires server-side authentication and per-user database access.
-- Data remains in this browser/device. Export JSON before clearing browser data or changing devices.
-- Existing cards and decks are preserved by retaining the same local storage key and JSON structure.
+## Preserve your data
+The existing storage key `medflash_mvp_v1` is retained. Before deploying, export a JSON backup from your current app. Do not clear browser data or uninstall the PWA during upgrade. The first launch after deployment may need a refresh to activate the new service worker.
 
 ## Deploy
-Upload `index.html`, `sw.js`, `manifest.webmanifest`, and `README.md` to the repository root and commit to `main`. The GitHub Pages workflow should use `actions/upload-pages-artifact@v4`.
+Upload `index.html`, `sw.js`, `manifest.webmanifest`, and `README.md` to the repository root, replacing files with the same names, then commit to the Pages branch. Keep your backup JSON separately.
