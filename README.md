@@ -40,9 +40,3 @@ JavaScript syntax, manifest JSON parsing, ZIP integrity and archive contents are
 ## v2.1.1 update — welcome gate removed
 
 The trial welcome/activation screen has been removed. MEDFLASH now opens directly to the app. No trial activation key, login, or verification step is required. Existing local profile, decks, cards, review history, and progress data are not cleared. Service-worker cache updated to v15.
-
-
-## Navigation update (v2.1.1)
-- Progress reports are now a primary bottom-navigation item and desktop sidebar item.
-- Browser Back is handled inside MEDFLASH for in-app screens and deck details; the first Back press at the app root stays in MEDFLASH.
-- Service worker cache updated to medflash-v16.
