@@ -1,4 +1,4 @@
-# MEDFLASH v1.0 — Local-first MBBS flashcards
+# MEDFLASH v1.1 — Local-first MBBS flashcards
 
 Mobile-first Progressive Web App built from the supplied MEDFLASH v0.6 files.
 
@@ -11,7 +11,7 @@ Mobile-first Progressive Web App built from the supplied MEDFLASH v0.6 files.
 - Card metadata: topic, difficulty, card format, MCQ option text, tags and textbook reference.
 - Global card search.
 - Custom sessions: due, wrong, bookmarked, difficult, random or all.
-- Exam practice mode with a 20-minute timer and answer reveal after submission.
+- Exam practice mode with concealed answers until submission; MCQs with an explicitly saved correct option are automatically scored.
 - Weak-topic and mistake-attempt overview.
 - Light/dark/system theme, accent colour, font size and daily target settings.
 - Updated service-worker cache version.
