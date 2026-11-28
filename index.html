@@ -209,7 +209,22 @@ const _apkgInput=document.getElementById('apkgFile');if(_apkgInput){_apkgInput.a
 /* Profile page: local identity plus study goal and useful local status. */
 (function(){let form=document.getElementById('localProfileForm');if(!form)return;let box=document.createElement('div');box.className='profile-extra setting-card';box.innerHTML=`<div class="profile-extra-grid"><div><b>Study target</b><div class="muted" style="font-size:12px">Cards per day</div><input id="profileDailyTarget" type="number" min="1" max="500" value="20"></div><div><b>Account mode</b><div class="muted" style="font-size:12px">Local trial · this device</div><span class="trial-state">Active on this device</span></div></div><button type="button" class="btn secondary" style="margin-top:12px" onclick="showView('analytics')">View my progress</button>`;form.after(box);let target=document.getElementById('profileDailyTarget');if(target){target.value=prefs.target||20;target.onchange=()=>updateSetting('target',target.value)}})();
 /* Trial welcome gate. This is a local trial activation, not identity verification. */
-function showTrialGate(){if(localStorage.getItem(MF21_TRIAL_KEY)==='yes')return;let gate=document.createElement('div');gate.id='trialGate';gate.innerHTML=`<div class="trial-card"><div class="trial-logo">M</div><div class="eyebrow">WELCOME TO</div><h1>MEDFLASH</h1><p>Your MBBS and NEET PG flashcard workspace.</p><div class="trial-benefits"><span>✓ Spaced repetition</span><span>✓ Anki package import</span><span>✓ Local progress reports</span></div><button id="startTrialBtn" class="btn">Start trial and continue</button><small>Trial activation is stored on this device only. It does not verify your real-world identity and does not create an online account.</small></div>`;document.body.appendChild(gate);document.getElementById('startTrialBtn').onclick=()=>{localStorage.setItem(MF21_TRIAL_KEY,'yes');gate.remove();toast('Trial activated on this device')}}
-window.addEventListener('DOMContentLoaded',showTrialGate);setTimeout(showTrialGate,0);
+function showTrialGate(){
+  // Guard against duplicate startup calls: two overlays can otherwise stack.
+  if(document.getElementById('trialGate'))return;
+  try{if(localStorage.getItem(MF21_TRIAL_KEY)==='yes')return;}catch(e){console.warn('Trial state could not be read',e)}
+  let gate=document.createElement('div');gate.id='trialGate';
+  gate.innerHTML=`<div class="trial-card"><div class="trial-logo">M</div><div class="eyebrow">WELCOME TO</div><h1>MEDFLASH</h1><p>Your MBBS and NEET PG flashcard workspace.</p><div class="trial-benefits"><span>✓ Spaced repetition</span><span>✓ Anki package import</span><span>✓ Local progress reports</span></div><button id="startTrialBtn" class="btn" type="button">Start trial and continue</button><small>Trial activation is stored on this device only. It does not verify your real-world identity and does not create an online account.</small></div>`;
+  document.body.appendChild(gate);
+  const button=gate.querySelector('#startTrialBtn');
+  button.addEventListener('click',()=>{
+    button.disabled=true;button.textContent='Opening MEDFLASH…';
+    try{localStorage.setItem(MF21_TRIAL_KEY,'yes');}
+    catch(e){button.disabled=false;button.textContent='Start trial and continue';toast('Unable to save trial status. Please allow site storage in your browser.');return;}
+    gate.remove();
+    if(typeof toast==='function')toast('Trial activated on this device');
+  },{once:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',showTrialGate,{once:true});else showTrialGate();
 
 </script></body></html>
