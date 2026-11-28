@@ -1,33 +1,23 @@
-# MEDFLASH MVP
+# MEDFLASH v0.4
 
-Mobile-first, responsive flashcard PWA prototype. No build step or external dependencies.
+Mobile-first flashcard PWA with local-first storage and a prominent mobile backup entry.
 
-## Run locally
+## Review controls
+- **Solved:** schedules a new card for 1 day; later reviews use the card interval multiplied by its ease factor.
+- **Wrong:** resets the card's interval and schedules it for tomorrow; records a lapse.
+- **Skip:** leaves the card's due date and learning progress unchanged; it is omitted from the current session.
+- No minute-based learning steps or Again/Hard/Good/Easy buttons.
 
-Serve this directory over HTTP (service workers require localhost or HTTPS):
+## Backup & restore
+- On mobile, tap **Backup** in the bottom navigation.
+- Tap **Export backup (JSON)** and save the downloaded `medflash-backup.json` file.
+- To restore, tap **Import JSON** and select a previously exported MEDFLASH JSON backup. Import replaces the current local library after confirmation.
+- CSV export is available for card text only; JSON includes decks, cards, review history and scheduling fields.
 
-```bash
-python -m http.server 8000
-```
+## Storage and deployment
+- IndexedDB persistence with migration/restore from the existing `medflash_mvp_v1` localStorage library.
+- localStorage fallback remains enabled.
+- Upload the contents of this folder to the root of the GitHub repository and commit. GitHub Pages Actions will publish the update.
 
-Open http://localhost:8000 in a browser.
-
-## Included
-- Responsive dashboard and deck manager
-- Create decks and flashcards
-- Due-card review flow with Again / Hard / Good / Easy scheduling
-- Local persistence in browser localStorage
-- JSON backup import/export and CSV export
-- Basic PWA manifest and service worker shell cache
-
-## MVP limitations
-- Local-only data; no account or cloud sync yet
-- SM-2-inspired simplified scheduling, not a full Anki scheduler
-- No APKG import/export, media sync, cloze deletion, or multi-device sync yet
-- Browser localStorage is not as robust as IndexedDB; migrate before production
-
-## Next architecture steps
-1. Replace localStorage with IndexedDB (Dexie) and versioned migrations.
-2. Add Supabase Auth + Postgres sync with per-user ownership and conflict handling.
-3. Add media storage, image occlusion, cloze cards, and Anki package import/export.
-4. Add automated tests for scheduling, import validation, and offline behavior.
+## Important
+Use the same device and browser for migration. Do not clear browser site data during the upgrade. Export a JSON backup before updating. Cloud sync and APKG import/export are not included.
