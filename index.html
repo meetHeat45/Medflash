@@ -139,24 +139,7 @@ document.getElementById('apkgFile')?.addEventListener('change',async e=>{
    imported.push({id:uid(),deckId:target.id,front,back,tags:String(tags||'').trim().split(/\s+/).filter(Boolean),source:'Imported from Anki',topic:'',difficulty:'Moderate',type:type===1?'cloze':'basic',wrongAttempts:0,created:Date.now(),due:Date.now(),interval:0,ease:2.5,reps:0,learningStep:0,lapses:0,status:'new',bookmarked:false});
   }
   if(!imported.length){status.textContent=`No new supported cards. ${skipped} duplicates; ${unsupported} unsupported/empty cards.`}
-  else {
-   const rootDecks=data.decks.filter(d=>!d.parentId);
-   const rootOptions=[{value:'__keep__',label:'Keep original Anki deck structure'},...rootDecks.map(d=>({value:d.id,label:d.name}))];
-   let destination=await mfDialog({title:'Choose import destination',description:`${imported.length} new cards found. ${skipped} duplicates and ${unsupported} unsupported cards will be skipped. First choose the subject or parent deck.`,fields:[{label:'Subject / parent deck',type:'select',value:'__keep__',options:rootOptions}],confirmText:'Continue'});
-   if(destination){
-    if(destination[0]==='__keep__'){
-      data.cards.push(...imported);
-      save();status.textContent=`Imported ${imported.length} cards using the Anki deck hierarchy. ${skipped} duplicates skipped; ${unsupported} unsupported cards skipped.`;
-    } else {
-      const parentId=destination[0],parent=data.decks.find(d=>d.id===parentId);
-      const children=data.decks.filter(d=>d.parentId===parentId);
-      const childOptions=[{value:'__parent__',label:`Add directly to ${parent?.name||'selected deck'}`},...children.map(d=>({value:d.id,label:d.name}))];
-      const sub=await mfDialog({title:'Choose subdeck',description:'Choose an existing subdeck, or add the cards directly to the selected parent deck.',fields:[{label:'Destination subdeck',type:'select',value:'__parent__',options:childOptions}],confirmText:'Import here'});
-      if(sub){const targetId=sub[0]==='__parent__'?parentId:sub[0];imported.forEach(c=>c.deckId=targetId);data.cards.push(...imported);save();status.textContent=`Imported ${imported.length} cards into ${data.decks.find(d=>d.id===targetId)?.name||'selected deck'}. ${skipped} duplicates skipped; ${unsupported} unsupported cards skipped.`}
-      else status.textContent='Import cancelled. No cards were added.';
-    }
-   } else status.textContent='Import cancelled. No cards were added.';
-  }
+  else {let opts=[{value:'__keep__',label:'Keep Anki deck structure'},...data.decks.map(d=>({value:d.id,label:d.name}))];let choice=await mfDialog({title:'Import Anki cards',description:`${imported.length} new cards found in ${file.name}. ${skipped} duplicates and ${unsupported} unsupported cards will be skipped. Choose where to put the imported cards.`,fields:[{label:'Destination deck',type:'select',value:'__keep__',options:opts}],confirmText:'Import cards'});if(choice){if(choice[0]!=='__keep__'){imported.forEach(c=>c.deckId=choice[0])}data.cards.push(...imported);save();status.textContent=`Imported ${imported.length} cards. ${skipped} duplicates skipped; ${unsupported} unsupported cards skipped.`}else status.textContent='Import cancelled. No cards were added.'}
   db.close();
  }catch(err){status.textContent='APKG import failed: '+(err?.message||'unsupported or damaged file')+'. Try exporting a standard .apkg from Anki.'}
  finally{e.target.value='';setTimeout(()=>{let a=document.getElementById('apkgStatusCard');if(a)a.textContent=status.textContent},0)}
@@ -249,58 +232,6 @@ const _apkgInput=document.getElementById('apkgFile');if(_apkgInput){_apkgInput.a
     try{history.pushState({mfMedflash:true,view:'home',deckId:null},'','#home');}catch(err){}
     originalShowView('home');
   });
-})();
-
-
-/* MEDFLASH v2.1.2: readable card rows, scoped focused study, and APKG destination flow. */
-(function(){
-  const style=document.createElement('style');
-  style.textContent=`
-  #deckQuestionList .question-row{display:block;padding:16px 17px;margin:0 0 11px;min-width:0}
-  #deckQuestionList .question-row-main{display:block;width:100%;min-width:0;cursor:default!important}
-  #deckQuestionList .question-row-title{display:block;width:100%;font-size:16px;line-height:1.5;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:auto}
-  #deckQuestionList .question-row-sub{margin-top:7px;line-height:1.4}
-  #deckQuestionList .question-row-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
-  #deckQuestionList .question-row-actions button{font-size:12px;padding:9px 13px;min-height:36px}
-  #deckQuestionList .status-pill{margin-right:auto}
-  .focus-picker{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 16px;box-shadow:var(--shadow)}
-  .focus-picker-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
-  .focus-picker select{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel);color:var(--ink)}
-  .focus-count{font-size:12px;color:var(--muted);margin-top:8px}
-  @media(max-width:600px){#deckQuestionList .question-row{padding:14px}#deckQuestionList .question-row-title{font-size:15px}.focus-picker-grid{grid-template-columns:1fr}.focus-picker-grid .btn{width:100%}}
-  `;
-  document.head.appendChild(style);
-
-  // Replace the deck card renderer with a full-width question and a separate action row.
-  renderDeckDetail=function(){
-    const d=data.decks.find(x=>x.id===activeDeckId);if(!d)return;
-    const ids=descendants(activeDeckId),cards=data.cards.filter(c=>ids.includes(c.deckId));
-    const q=(document.getElementById('deckSearch')?.value||'').trim().toLowerCase();
-    const counts={all:cards.length,new:cards.filter(c=>cardStatus(c)==='new').length,solved:cards.filter(c=>cardStatus(c)==='solved').length,skipped:cards.filter(c=>cardStatus(c)==='skipped').length,wrong:cards.filter(c=>cardStatus(c)==='wrong').length,bookmarked:cards.filter(c=>c.bookmarked).length,due:cards.filter(due).length};
-    document.getElementById('detailDeckName').textContent=d.name;
-    document.getElementById('detailDeckMeta').textContent=(d.subject||'Personal deck')+' · '+cards.length+' cards including subdecks · '+ids.length+' decks';
-    const tiles=[['all','All',counts.all,''],['new','New',counts.new,''],['solved','Solved',counts.solved,'success'],['skipped','Skipped',counts.skipped,''],['wrong','Wrong',counts.wrong,'danger'],['bookmarked','Saved',counts.bookmarked,'gold']];
-    document.getElementById('detailStats').innerHTML=tiles.map(x=>`<button type="button" class="stat detail-stat ${x[3]} ${deckStatusFilter===x[0]?'active':''}" onclick="setDeckFilter('${x[0]}')"><div class="stat-top">${x[1]}</div><div class="stat-num">${x[2]}</div><div class="stat-note">Tap to filter</div></button>`).join('');
-    const filtered=cards.filter(c=>(deckStatusFilter==='all'||(deckStatusFilter==='bookmarked'?c.bookmarked:cardStatus(c)===deckStatusFilter))&&(!q||[c.front,c.back,c.topic,c.source,...(c.tags||[])].join(' ').toLowerCase().includes(q)));
-    const list=document.getElementById('deckQuestionList');
-    list.innerHTML=`<div class="workspace-tabs"><button onclick="deckWorkspaceMode='all';deckStatusFilter='all';renderDeckDetail()">Browse all (${counts.all})</button><button onclick="startReview('${activeDeckId}')">Study due (${counts.due})</button><button onclick="deckWorkspaceMode='saved';deckStatusFilter='bookmarked';renderDeckDetail()">Saved (${counts.bookmarked})</button></div>`+(filtered.length?filtered.map(c=>`<article class="question-row"><div class="question-row-main"><div class="question-row-title">${esc(c.front)}</div><div class="question-row-sub">${esc(data.decks.find(x=>x.id===c.deckId)?.name||'Deck')} · ${esc((c.tags||[]).join(' · ')||'No tags')}</div></div><div class="question-row-actions"><span class="status-pill ${cardStatus(c)}">${cardStatus(c)==='new'?'New':cardStatus(c)[0].toUpperCase()+cardStatus(c).slice(1)}</span><button type="button" onclick="editCard('${c.id}')">Edit</button><button type="button" onclick="studyOne('${c.id}')">Open</button><button type="button" onclick="mfDeleteCard('${c.id}')">Delete</button></div></article>`).join(''):'<div class="empty">No cards match this view.</div>');
-  };
-
-  // Focused study picker: any parent deck or nested subdeck can be selected.
-  const reviewShell=document.querySelector('#review .review-shell');
-  if(reviewShell&&!document.getElementById('focusPicker')){
-    const panel=document.createElement('div');panel.id='focusPicker';panel.className='focus-picker';
-    panel.innerHTML=`<div style="font-weight:800;margin-bottom:9px">Choose what to study</div><div class="focus-picker-grid"><div class="field" style="margin:0"><label for="focusDeckSelect">Subject, deck or subdeck</label><select id="focusDeckSelect"></select></div><button type="button" class="btn" id="startFocusedStudy">Start focused study</button></div><div id="focusDeckCount" class="focus-count"></div>`;
-    reviewShell.insertBefore(panel,document.getElementById('reviewArea'));
-    const select=panel.querySelector('#focusDeckSelect');
-    const update=()=>{let id=select.value,scope=id?descendants(id):null,subset=data.cards.filter(c=>!scope||scope.includes(c.deckId));panel.querySelector('#focusDeckCount').textContent=`${subset.filter(due).length} due · ${subset.length} total cards in this selection`;};
-    const refresh=()=>{let current=select.value;let opts=[{value:'',label:'All subjects · all decks'},...data.decks.slice().sort((a,b)=>{let da=0,db=0,p=a.parentId;while(p){da++;p=data.decks.find(x=>x.id===p)?.parentId||null}p=b.parentId;while(p){db++;p=data.decks.find(x=>x.id===p)?.parentId||null}return da-db||a.name.localeCompare(b.name)}).map(d=>{let depth=0,p=d.parentId;while(p){depth++;p=data.decks.find(x=>x.id===p)?.parentId||null}return {value:d.id,label:'　'.repeat(depth)+(depth?'↳ ':'')+d.name}})];select.innerHTML=opts.map(o=>`<option value="${o.value}">${o.label}</option>`).join('');if([...select.options].some(o=>o.value===current))select.value=current;update();};
-    select.addEventListener('change',update);panel.querySelector('#startFocusedStudy').addEventListener('click',()=>startReview(select.value||null));
-    window.refreshFocusedStudyPicker=refresh;refresh();
-    const oldRender=render;render=function(){oldRender();refreshFocusedStudyPicker?.();};
-  }
-  // The Study tab opens the selector instead of silently starting an all-decks session.
-  document.querySelectorAll('[data-view="review"]').forEach(btn=>btn.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();showView('review');window.refreshFocusedStudyPicker?.();},{capture:true}));
 })();
 
 </script></body></html>
