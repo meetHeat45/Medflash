@@ -40,3 +40,13 @@ JavaScript syntax, manifest JSON parsing, ZIP integrity and archive contents are
 ## v2.1.1 update — welcome gate removed
 
 The trial welcome/activation screen has been removed. MEDFLASH now opens directly to the app. No trial activation key, login, or verification step is required. Existing local profile, decks, cards, review history, and progress data are not cleared. Service-worker cache updated to v15.
+
+
+## v2.1 follow-up: study scope, progress navigation and APKG destination
+- Study now includes a subject/deck selector with nested subdecks. Selecting a scope refreshes the due-card queue and displays due and total card counts, including descendants.
+- Progress is available as a permanent fifth bottom-navigation item and as a desktop navigation item.
+- APKG import destination choices show the deck hierarchy so cards can be placed into an existing subject, deck or nested subdeck, or retain the Anki hierarchy. Duplicate and unsupported-card counts remain reported.
+- Existing local storage key `medflash_mvp_v1` is retained. No storage clearing or migration reset is performed by this update.
+
+## Validation
+JavaScript syntax, manifest JSON, ZIP integrity and required file presence were checked. Live Android/GitHub Pages end-to-end testing has not been performed. Export a JSON backup before deployment.
