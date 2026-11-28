@@ -40,3 +40,25 @@ JavaScript syntax, manifest JSON parsing, ZIP integrity and archive contents are
 ## v2.1.1 update — welcome gate removed
 
 The trial welcome/activation screen has been removed. MEDFLASH now opens directly to the app. No trial activation key, login, or verification step is required. Existing local profile, decks, cards, review history, and progress data are not cleared. Service-worker cache updated to v15.
+
+
+## Navigation update (v2.1.1)
+- Progress reports are now a primary bottom-navigation item and desktop sidebar item.
+- Browser Back is handled inside MEDFLASH for in-app screens and deck details; the first Back press at the app root stays in MEDFLASH.
+- Service worker cache updated to medflash-v16.
+
+## v2.1.2 update
+- Bottom navigation has five destinations: Home, Library, Study, Progress and Backup.
+- The Study screen now starts with a scope picker. Choose all decks, a subject/parent deck, or any nested deck/subdeck; the due and total card counts update before starting.
+- Browse All Cards now uses full-width question text, with status and Edit/Open/Delete actions on a separate row to prevent narrow-column wrapping on mobile.
+- APKG import now asks for a subject/parent deck and then an existing child subdeck (or direct placement in the parent). Choosing to preserve the Anki deck structure remains available.
+- Trial/login gate remains removed. The app opens directly.
+- Service-worker cache updated to `medflash-v17`.
+
+
+## v2.1.3 Home dashboard update
+- Replaced the Home screen's Your decks list with Continue studying, Today's study plan, and Weak topics.
+- Continue studying remembers the most recently selected deck locally; if none is recorded, it starts the all-library due session.
+- Daily target progress uses the existing review history and configured daily target.
+- Weak topics are derived from saved wrong-attempt counts and topic/tag metadata; no synthetic review data is created.
+- Service worker cache updated to medflash-v18.

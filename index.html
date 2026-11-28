@@ -29,10 +29,10 @@ body.theme-dark{--bg:#101827;--panel:#192438;--ink:#edf2fb;--muted:#a4b0c3;--lin
 @media(max-width:600px){.card-import-strip{align-items:flex-start;flex-direction:column}.profile-extra-grid{grid-template-columns:1fr}.activity-grid{gap:4px}.activity-cell{height:16px}}
 </style>
 </head><body>
-<div class="app"><aside class="sidebar"><div class="brand"><div class="brand-mark">M</div> MEDFLASH</div><div><div class="side-label">WORKSPACE</div><nav class="nav"><button class="active" data-view="home"><span class="ico">⌂</span>Home</button><button data-view="decks"><span class="ico">▤</span>Library</button><button data-view="review"><span class="ico">✧</span>Study</button><button data-view="import"><span class="ico">⇧</span>Backup</button></nav></div><div class="side-foot">Your cards stay on this device.<br>MEDFLASH · v1.0</div></aside>
+<div class="app"><aside class="sidebar"><div class="brand"><div class="brand-mark">M</div> MEDFLASH</div><div><div class="side-label">WORKSPACE</div><nav class="nav"><button class="active" data-view="home"><span class="ico">⌂</span>Home</button><button data-view="decks"><span class="ico">▤</span>Library</button><button data-view="review"><span class="ico">✧</span>Study</button><button data-view="analytics"><span class="ico">▥</span>Progress</button><button data-view="import"><span class="ico">⇧</span>Backup</button></nav></div><div class="side-foot">Your cards stay on this device.<br>MEDFLASH · v1.0</div></aside>
 <main class="main"><header class="topbar"><div class="home-welcome"><div class="welcome-copy"><div class="mobile-brand">MEDFLASH</div><div class="eyebrow home-date" id="dateLine">YOUR STUDY SPACE</div><h1 class="h1" id="pageTitle">Good evening.</h1></div></div><div class="profile"><button class="profile-trigger" type="button" aria-label="Open account and settings" onclick="toggleProfileMenu()"><div class="avatar" id="headerAvatar">M</div></button></div></header>
 <section class="section active" id="home"><div class="grid stats"><div class="stat"><div class="stat-top"><span>Cards due</span><span>◷</span></div><div class="stat-num" id="dueStat">0</div><div class="stat-note">Ready for review</div></div><div class="stat"><div class="stat-top"><span>Total cards</span><span>▤</span></div><div class="stat-num" id="totalStat">0</div><div class="stat-note">Across all decks</div></div><div class="stat"><div class="stat-top"><span>Reviewed today</span><span>✓</span></div><div class="stat-num" id="todayStat">0</div><div class="stat-note">Cards completed today</div></div><div class="stat"><div class="stat-top"><span>Decks</span><span>▦</span></div><div class="stat-num" id="deckStat">0</div><div class="stat-note">In your library</div></div></div>
-<div class="grid content-grid"><div class="panel"><div class="panel-head"><h2>Your decks</h2><button class="btn secondary small" onclick="showView('decks')">View all →</button></div><div class="deck-list" id="homeDecks"></div><div class="progress-wrap"><div class="progress-label"><span>Today's review progress</span><b id="progressText">0 / 20</b></div><div class="progress"><span id="progressBar" style="width:0%"></span></div></div></div><div class="quick"><div><div class="eyebrow" style="color:#a9bad4">DAILY REVISION</div><div class="big" id="quickDue">0 cards</div><p>Small, consistent reviews build long-term recall. Pick up where you left off.</p></div><button class="btn" onclick="startReview()">Start studying →</button></div></div></section>
+<div class="home-study-dashboard" id="homeStudyDashboard"><div class="home-dash-grid"><article class="panel home-continue"><div class="eyebrow">PICK UP WHERE YOU LEFT OFF</div><h2 id="homeContinueTitle">Continue studying</h2><p class="muted" id="homeContinueMeta">Your recent study session will appear here.</p><button class="btn" id="homeContinueButton" onclick="continueLastStudy()">Continue studying →</button></article><article class="panel home-target"><div class="eyebrow">TODAY'S STUDY PLAN</div><div class="home-target-number"><strong id="homeTargetDone">0</strong><span id="homeTargetTotal">/ 20 cards</span></div><div class="progress"><span id="homeTargetBar" style="width:0%"></span></div><p class="muted" id="homeTargetNote">Your daily target progress</p><button class="btn secondary small" onclick="showView('analytics')">View daily report →</button></article></div><article class="panel home-weak"><div class="panel-head"><div><div class="eyebrow">SMART REVISION</div><h2>Weak topics</h2></div><button class="btn secondary small" onclick="showView('analytics')">View report →</button></div><div id="homeWeakTopics"></div></article></div></section>
 <section class="section" id="decks"><div class="panel-head"><div><div class="eyebrow">YOUR LIBRARY</div><h2 style="font-size:23px;margin-top:4px">My decks</h2></div><button class="btn" onclick="openDeckForm()">＋ New deck</button></div><div class="grid deck-grid" id="deckGrid"></div></section>
 <section class="section" id="deckdetail"><div class="panel"><div class="deck-detail-head"><div><div class="eyebrow">DECK QUESTION BANK</div><h2 id="detailDeckName" style="font-size:23px;margin:5px 0">Deck</h2><p id="detailDeckMeta" class="muted" style="font-size:12px;margin:0">All questions in this deck</p></div><div class="toolbar"><button class="btn ghost small" onclick="showView('decks')">← All decks</button><button class="btn secondary small" onclick="startReview(activeDeckId)">Study due</button><button class="btn ghost small" onclick="addToDeck(activeDeckId)">＋ Add card</button></div></div><div class="grid stats detail-stat-grid" style="margin:18px 0 8px" id="detailStats"></div><div class="status-filters deck-status-filters" id="deckStatusFilters"></div><div class="toolbar" style="margin:14px 0"><button class="btn small" onclick="deckWorkspaceMode='all';deckStatusFilter='all';renderDeckDetail()">Browse all</button><button class="btn secondary small" onclick="startReview(activeDeckId)">Study due</button><button class="btn ghost small" onclick="deckWorkspaceMode='saved';deckStatusFilter='bookmarked';renderDeckDetail()">Saved cards</button><button class="btn ghost small" onclick="editDeck(activeDeckId)">Rename / move</button><button class="btn ghost small" onclick="togglePin(activeDeckId)">Pin / unpin</button><button class="btn ghost small" onclick="createSubdeck(activeDeckId)">＋ Subdeck</button></div><div class="field"><label>Search this deck and its subdecks</label><input id="deckSearch" placeholder="Search cards…" oninput="renderDeckDetail()"></div><div id="deckQuestionList"></div></div></section>
 <section class="section" id="review"><div class="review-shell"><div class="review-top"><div><div class="eyebrow">FOCUSED SESSION</div><h2 style="margin:4px 0" id="reviewDeckName">All due cards</h2></div><div class="muted" id="reviewCount">0 remaining</div></div><div id="reviewArea"><div class="panel empty">No cards queued. Add cards or come back when reviews are due.</div></div></div></section>
@@ -47,7 +47,7 @@ body.theme-dark{--bg:#101827;--panel:#192438;--ink:#edf2fb;--muted:#a4b0c3;--lin
 <section class="section" id="tools"><div class="panel"><div class="eyebrow">SMART STUDY TOOLS</div><h2 style="font-size:23px;margin:5px 0 14px">Find and focus</h2><div class="field"><label>Search cards, answers, tags and topics</label><input id="globalSearch" placeholder="Search your entire library…" oninput="renderGlobalSearch()"></div><div id="globalSearchResults" style="margin-top:12px"></div><div class="divider" style="height:1px;background:var(--line);margin:20px 0"></div><h3>Custom study session</h3><div class="toolbar"><select id="sessionFilter" style="border:1px solid var(--line);border-radius:10px;padding:10px"><option value="due">Due cards</option><option value="wrong">Wrong cards</option><option value="bookmarked">Bookmarked</option><option value="difficult">Difficult cards</option><option value="random">Random cards</option><option value="all">All cards</option></select><button class="btn" onclick="startCustomSession()">Start session</button><button class="btn secondary" onclick="startExamMode()">Exam mode</button></div></div><div class="panel" style="margin-top:16px"><h3>Weak topics & mistake notebook</h3><p class="muted" style="font-size:13px">Wrong answers are collected automatically with attempt counts.</p><div id="weakTopics"></div></div></section>
 <section class="section" id="import"><div class="panel" style="max-width:760px"><div class="eyebrow">PORTABILITY</div><h2 style="font-size:23px;margin:5px 0 8px">Import & export</h2><p class="muted" style="font-size:13px">Back up your MEDFLASH library as JSON or import a previous MEDFLASH backup. CSV export is also available for spreadsheets.</p><div class="toolbar" style="margin:20px 0"><button class="btn" onclick="exportJSON()">↓ Export backup (JSON)</button><button class="btn secondary" onclick="exportCSV()">↓ Export cards (CSV)</button><label class="btn ghost" for="importFile">↑ Import JSON</label><input id="importFile" type="file" accept="application/json,.json" class="hidden"></div><div class="toolbar" style="margin:12px 0"><label class="btn secondary" for="apkgFile">Import Anki .apkg</label><input id="apkgFile" class="hidden" type="file" accept=".apkg,application/octet-stream"><button class="btn ghost" onclick="showView('analytics')">Progress reports</button><button class="btn ghost" onclick="showView('library')">Subject library</button><button class="btn ghost" onclick="showView('saved')">All bookmarks</button><button class="btn ghost" onclick="showView('tools')">Study tools</button></div><div id="apkgStatus" class="muted" style="font-size:12px"></div><div class="muted" style="font-size:12px">Anki import supports basic and simple cloze notes. Media, advanced templates and scheduling metadata may not transfer. The first import requires internet to load the import libraries.</div></div></section>
 <section class="section" id="analytics"><div class="panel"><div class="eyebrow">YOUR LEARNING</div><h2 style="font-size:23px;margin:5px 0 18px">Progress & reports</h2><div id="analyticsContent"></div></div></section></main></div>
-<nav class="bottom-nav"><button class="active" data-view="home"><span>⌂</span>Home</button><button data-view="decks"><span>▤</span>Library</button><button data-view="review"><span>✧</span>Study</button><button data-view="import"><span>⇧</span>Backup</button></nav><div class="toast" id="toast"></div><div id="profileMenu" class="profile-pop hidden"><div class="profile-pop-head"><div class="avatar" id="menuAvatar">M</div><div><b id="menuName">MEDFLASH user</b><div class="muted" id="menuLogin" style="font-size:11px">Local profile</div></div></div><button class="profile-pop-item" onclick="showView('account');closeProfileMenu()">♙ <span>Account details</span><span>›</span></button><button class="profile-pop-item" onclick="showView('settings');closeProfileMenu()">⚙ <span>Settings & customization</span><span>›</span></button><button class="profile-pop-item" onclick="showView('import');closeProfileMenu()">⇧ <span>Backup & restore</span><span>›</span></button></div>
+<nav class="bottom-nav"><button class="active" data-view="home"><span>⌂</span>Home</button><button data-view="decks"><span>▤</span>Library</button><button data-view="review"><span>✧</span>Study</button><button data-view="analytics"><span>▥</span>Progress</button><button data-view="import"><span>⇧</span>Backup</button></nav><div class="toast" id="toast"></div><div id="profileMenu" class="profile-pop hidden"><div class="profile-pop-head"><div class="avatar" id="menuAvatar">M</div><div><b id="menuName">MEDFLASH user</b><div class="muted" id="menuLogin" style="font-size:11px">Local profile</div></div></div><button class="profile-pop-item" onclick="showView('account');closeProfileMenu()">♙ <span>Account details</span><span>›</span></button><button class="profile-pop-item" onclick="showView('settings');closeProfileMenu()">⚙ <span>Settings & customization</span><span>›</span></button><button class="profile-pop-item" onclick="showView('import');closeProfileMenu()">⇧ <span>Backup & restore</span><span>›</span></button></div>
 <div id="modal" class="hidden" style="position:fixed;inset:0;background:#10182788;z-index:30;display:grid;place-items:center;padding:18px"><div class="panel" style="width:min(440px,100%)"><div class="panel-head"><h2>New deck</h2><button class="btn ghost small" onclick="closeModal()">✕</button></div><form class="form" id="deckForm"><div class="field"><label>Deck name</label><input id="deckName" placeholder="e.g. General Medicine" required></div><div class="field"><label>Subject / category</label><input id="deckSubject" placeholder="e.g. Medicine"></div><button class="btn">Create deck</button></form></div></div>
 <script>
 const DBKEY='medflash_mvp_v1', DBSTAMP=DBKEY+'_updated';let data={decks:[],cards:[],reviews:[]};let prefs=JSON.parse(localStorage.getItem('medflash_prefs_v1')||'{"theme":"light","accent":"#4263eb","font":"medium","target":20}');let localProfile=JSON.parse(localStorage.getItem('medflash_profile_v1')||'null');let activeDeckId=null,deckStatusFilter='all';let currentQueue=[],retryQueue=[],currentCard=null,flipped=false,sessionDone=0,sessionSkipped=0,sessionWrong=0,retryMode=false,bookmarkedOnly=false,persistenceDB=null;
@@ -139,7 +139,24 @@ document.getElementById('apkgFile')?.addEventListener('change',async e=>{
    imported.push({id:uid(),deckId:target.id,front,back,tags:String(tags||'').trim().split(/\s+/).filter(Boolean),source:'Imported from Anki',topic:'',difficulty:'Moderate',type:type===1?'cloze':'basic',wrongAttempts:0,created:Date.now(),due:Date.now(),interval:0,ease:2.5,reps:0,learningStep:0,lapses:0,status:'new',bookmarked:false});
   }
   if(!imported.length){status.textContent=`No new supported cards. ${skipped} duplicates; ${unsupported} unsupported/empty cards.`}
-  else {let opts=[{value:'__keep__',label:'Keep Anki deck structure'},...data.decks.map(d=>({value:d.id,label:d.name}))];let choice=await mfDialog({title:'Import Anki cards',description:`${imported.length} new cards found in ${file.name}. ${skipped} duplicates and ${unsupported} unsupported cards will be skipped. Choose where to put the imported cards.`,fields:[{label:'Destination deck',type:'select',value:'__keep__',options:opts}],confirmText:'Import cards'});if(choice){if(choice[0]!=='__keep__'){imported.forEach(c=>c.deckId=choice[0])}data.cards.push(...imported);save();status.textContent=`Imported ${imported.length} cards. ${skipped} duplicates skipped; ${unsupported} unsupported cards skipped.`}else status.textContent='Import cancelled. No cards were added.'}
+  else {
+   const rootDecks=data.decks.filter(d=>!d.parentId);
+   const rootOptions=[{value:'__keep__',label:'Keep original Anki deck structure'},...rootDecks.map(d=>({value:d.id,label:d.name}))];
+   let destination=await mfDialog({title:'Choose import destination',description:`${imported.length} new cards found. ${skipped} duplicates and ${unsupported} unsupported cards will be skipped. First choose the subject or parent deck.`,fields:[{label:'Subject / parent deck',type:'select',value:'__keep__',options:rootOptions}],confirmText:'Continue'});
+   if(destination){
+    if(destination[0]==='__keep__'){
+      data.cards.push(...imported);
+      save();status.textContent=`Imported ${imported.length} cards using the Anki deck hierarchy. ${skipped} duplicates skipped; ${unsupported} unsupported cards skipped.`;
+    } else {
+      const parentId=destination[0],parent=data.decks.find(d=>d.id===parentId);
+      const children=data.decks.filter(d=>d.parentId===parentId);
+      const childOptions=[{value:'__parent__',label:`Add directly to ${parent?.name||'selected deck'}`},...children.map(d=>({value:d.id,label:d.name}))];
+      const sub=await mfDialog({title:'Choose subdeck',description:'Choose an existing subdeck, or add the cards directly to the selected parent deck.',fields:[{label:'Destination subdeck',type:'select',value:'__parent__',options:childOptions}],confirmText:'Import here'});
+      if(sub){const targetId=sub[0]==='__parent__'?parentId:sub[0];imported.forEach(c=>c.deckId=targetId);data.cards.push(...imported);save();status.textContent=`Imported ${imported.length} cards into ${data.decks.find(d=>d.id===targetId)?.name||'selected deck'}. ${skipped} duplicates skipped; ${unsupported} unsupported cards skipped.`}
+      else status.textContent='Import cancelled. No cards were added.';
+    }
+   } else status.textContent='Import cancelled. No cards were added.';
+  }
   db.close();
  }catch(err){status.textContent='APKG import failed: '+(err?.message||'unsupported or damaged file')+'. Try exporting a standard .apkg from Anki.'}
  finally{e.target.value='';setTimeout(()=>{let a=document.getElementById('apkgStatusCard');if(a)a.textContent=status.textContent},0)}
@@ -206,5 +223,117 @@ let mfLastTick=Date.now();setInterval(()=>{let now=Date.now(),delta=Math.min(30,
 const _apkgInput=document.getElementById('apkgFile');if(_apkgInput){_apkgInput.addEventListener('change',()=>{let st=document.getElementById('apkgStatusCard');if(st)st.textContent=document.getElementById('apkgStatus')?.textContent||''});}
 /* Profile page: local identity plus study goal and useful local status. */
 (function(){let form=document.getElementById('localProfileForm');if(!form)return;let box=document.createElement('div');box.className='profile-extra setting-card';box.innerHTML=`<div class="profile-extra-grid"><div><b>Study target</b><div class="muted" style="font-size:12px">Cards per day</div><input id="profileDailyTarget" type="number" min="1" max="500" value="20"></div><div><b>Account mode</b><div class="muted" style="font-size:12px">Storage mode</div><span class="muted">Saved locally on this device</span></div></div><button type="button" class="btn secondary" style="margin-top:12px" onclick="showView('analytics')">View my progress</button>`;form.after(box);let target=document.getElementById('profileDailyTarget');if(target){target.value=prefs.target||20;target.onchange=()=>updateSetting('target',target.value)}})();
+
+
+/* MEDFLASH navigation: reports in primary nav + in-app browser back history. */
+(function(){
+  const originalShowView=showView;
+  const originalOpenDeck=openDeck;
+  let restoring=false;
+  function routeState(){
+    const detail=document.getElementById('deckdetail')?.classList.contains('active');
+    const active=document.querySelector('.section.active');
+    return {mfMedflash:true,view:detail?'deckdetail':(active?.id||'home'),deckId:detail?activeDeckId:null};
+  }
+  function pushRoute(){if(restoring)return;const st=routeState();try{history.pushState(st,'','#'+(st.view==='deckdetail'?'deckdetail':st.view));}catch(e){}}
+  showView=function(v){originalShowView(v);if(v==='analytics')renderAnalytics();pushRoute();};
+  openDeck=function(id,filter='all'){originalOpenDeck(id,filter);pushRoute();};
+  function restore(st){restoring=true;try{if(st?.view==='deckdetail'&&st.deckId&&data.decks.some(d=>d.id===st.deckId)){originalOpenDeck(st.deckId);renderDeckDetail();}else{originalShowView(st?.view&&document.getElementById(st.view)?st.view:'home');if((st?.view||'home')==='analytics')renderAnalytics();}}finally{restoring=false;}}
+  try{history.replaceState({mfMedflash:true,view:'home',deckId:null},'','#home');history.pushState({mfMedflash:true,view:'home',deckId:null,rootSentinel:true},'','#home');}catch(e){}
+  window.addEventListener('popstate',e=>{
+    const modal=document.getElementById('modal');
+    if(modal&&!modal.classList.contains('hidden')){closeModal();try{history.pushState(routeState(),'','#'+routeState().view)}catch(err){}return;}
+    document.querySelectorAll('.tree-menu,.tree-menu-backdrop').forEach(x=>x.remove());
+    if(e.state?.mfMedflash){restore(e.state);return;}
+    // Keep the first Back press inside MEDFLASH instead of leaving the site.
+    try{history.pushState({mfMedflash:true,view:'home',deckId:null},'','#home');}catch(err){}
+    originalShowView('home');
+  });
+})();
+
+
+/* MEDFLASH v2.1.2: readable card rows, scoped focused study, and APKG destination flow. */
+(function(){
+  const style=document.createElement('style');
+  style.textContent=`
+  #deckQuestionList .question-row{display:block;padding:16px 17px;margin:0 0 11px;min-width:0}
+  #deckQuestionList .question-row-main{display:block;width:100%;min-width:0;cursor:default!important}
+  #deckQuestionList .question-row-title{display:block;width:100%;font-size:16px;line-height:1.5;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:auto}
+  #deckQuestionList .question-row-sub{margin-top:7px;line-height:1.4}
+  #deckQuestionList .question-row-actions{display:flex;align-items:center;justify-content:flex-start;flex-wrap:wrap;gap:8px;margin-top:13px;padding-top:11px;border-top:1px solid var(--line)}
+  #deckQuestionList .question-row-actions button{font-size:12px;padding:9px 13px;min-height:36px}
+  #deckQuestionList .status-pill{margin-right:auto}
+  .focus-picker{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:15px;margin:0 0 16px;box-shadow:var(--shadow)}
+  .focus-picker-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end}
+  .focus-picker select{width:100%;border:1px solid var(--line);border-radius:11px;padding:12px;background:var(--panel);color:var(--ink)}
+  .focus-count{font-size:12px;color:var(--muted);margin-top:8px}
+  @media(max-width:600px){#deckQuestionList .question-row{padding:14px}#deckQuestionList .question-row-title{font-size:15px}.focus-picker-grid{grid-template-columns:1fr}.focus-picker-grid .btn{width:100%}}
+  `;
+  document.head.appendChild(style);
+
+  // Replace the deck card renderer with a full-width question and a separate action row.
+  renderDeckDetail=function(){
+    const d=data.decks.find(x=>x.id===activeDeckId);if(!d)return;
+    const ids=descendants(activeDeckId),cards=data.cards.filter(c=>ids.includes(c.deckId));
+    const q=(document.getElementById('deckSearch')?.value||'').trim().toLowerCase();
+    const counts={all:cards.length,new:cards.filter(c=>cardStatus(c)==='new').length,solved:cards.filter(c=>cardStatus(c)==='solved').length,skipped:cards.filter(c=>cardStatus(c)==='skipped').length,wrong:cards.filter(c=>cardStatus(c)==='wrong').length,bookmarked:cards.filter(c=>c.bookmarked).length,due:cards.filter(due).length};
+    document.getElementById('detailDeckName').textContent=d.name;
+    document.getElementById('detailDeckMeta').textContent=(d.subject||'Personal deck')+' · '+cards.length+' cards including subdecks · '+ids.length+' decks';
+    const tiles=[['all','All',counts.all,''],['new','New',counts.new,''],['solved','Solved',counts.solved,'success'],['skipped','Skipped',counts.skipped,''],['wrong','Wrong',counts.wrong,'danger'],['bookmarked','Saved',counts.bookmarked,'gold']];
+    document.getElementById('detailStats').innerHTML=tiles.map(x=>`<button type="button" class="stat detail-stat ${x[3]} ${deckStatusFilter===x[0]?'active':''}" onclick="setDeckFilter('${x[0]}')"><div class="stat-top">${x[1]}</div><div class="stat-num">${x[2]}</div><div class="stat-note">Tap to filter</div></button>`).join('');
+    const filtered=cards.filter(c=>(deckStatusFilter==='all'||(deckStatusFilter==='bookmarked'?c.bookmarked:cardStatus(c)===deckStatusFilter))&&(!q||[c.front,c.back,c.topic,c.source,...(c.tags||[])].join(' ').toLowerCase().includes(q)));
+    const list=document.getElementById('deckQuestionList');
+    list.innerHTML=`<div class="workspace-tabs"><button onclick="deckWorkspaceMode='all';deckStatusFilter='all';renderDeckDetail()">Browse all (${counts.all})</button><button onclick="startReview('${activeDeckId}')">Study due (${counts.due})</button><button onclick="deckWorkspaceMode='saved';deckStatusFilter='bookmarked';renderDeckDetail()">Saved (${counts.bookmarked})</button></div>`+(filtered.length?filtered.map(c=>`<article class="question-row"><div class="question-row-main"><div class="question-row-title">${esc(c.front)}</div><div class="question-row-sub">${esc(data.decks.find(x=>x.id===c.deckId)?.name||'Deck')} · ${esc((c.tags||[]).join(' · ')||'No tags')}</div></div><div class="question-row-actions"><span class="status-pill ${cardStatus(c)}">${cardStatus(c)==='new'?'New':cardStatus(c)[0].toUpperCase()+cardStatus(c).slice(1)}</span><button type="button" onclick="editCard('${c.id}')">Edit</button><button type="button" onclick="studyOne('${c.id}')">Open</button><button type="button" onclick="mfDeleteCard('${c.id}')">Delete</button></div></article>`).join(''):'<div class="empty">No cards match this view.</div>');
+  };
+
+  // Focused study picker: any parent deck or nested subdeck can be selected.
+  const reviewShell=document.querySelector('#review .review-shell');
+  if(reviewShell&&!document.getElementById('focusPicker')){
+    const panel=document.createElement('div');panel.id='focusPicker';panel.className='focus-picker';
+    panel.innerHTML=`<div style="font-weight:800;margin-bottom:9px">Choose what to study</div><div class="focus-picker-grid"><div class="field" style="margin:0"><label for="focusDeckSelect">Subject, deck or subdeck</label><select id="focusDeckSelect"></select></div><button type="button" class="btn" id="startFocusedStudy">Start focused study</button></div><div id="focusDeckCount" class="focus-count"></div>`;
+    reviewShell.insertBefore(panel,document.getElementById('reviewArea'));
+    const select=panel.querySelector('#focusDeckSelect');
+    const update=()=>{let id=select.value,scope=id?descendants(id):null,subset=data.cards.filter(c=>!scope||scope.includes(c.deckId));panel.querySelector('#focusDeckCount').textContent=`${subset.filter(due).length} due · ${subset.length} total cards in this selection`;};
+    const refresh=()=>{let current=select.value;let opts=[{value:'',label:'All subjects · all decks'},...data.decks.slice().sort((a,b)=>{let da=0,db=0,p=a.parentId;while(p){da++;p=data.decks.find(x=>x.id===p)?.parentId||null}p=b.parentId;while(p){db++;p=data.decks.find(x=>x.id===p)?.parentId||null}return da-db||a.name.localeCompare(b.name)}).map(d=>{let depth=0,p=d.parentId;while(p){depth++;p=data.decks.find(x=>x.id===p)?.parentId||null}return {value:d.id,label:'　'.repeat(depth)+(depth?'↳ ':'')+d.name}})];select.innerHTML=opts.map(o=>`<option value="${o.value}">${o.label}</option>`).join('');if([...select.options].some(o=>o.value===current))select.value=current;update();};
+    select.addEventListener('change',update);panel.querySelector('#startFocusedStudy').addEventListener('click',()=>startReview(select.value||null));
+    window.refreshFocusedStudyPicker=refresh;refresh();
+    const oldRender=render;render=function(){oldRender();refreshFocusedStudyPicker?.();};
+  }
+  // The Study tab opens the selector instead of silently starting an all-decks session.
+  document.querySelectorAll('[data-view="review"]').forEach(btn=>btn.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();showView('review');window.refreshFocusedStudyPicker?.();},{capture:true}));
+})();
+
+
+/* Home dashboard refresh: continue, daily target and weak-topic priorities. */
+(function(){
+  const css=document.createElement('style');
+  css.textContent=`.home-study-dashboard{display:grid;gap:14px;margin-top:18px}.home-dash-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:14px}.home-dash-grid>.panel,.home-weak{margin:0;min-width:0}.home-continue h2,.home-weak h2{font-size:20px;margin:7px 0}.home-continue p{margin:7px 0 15px}.home-target-number{display:flex;align-items:baseline;gap:5px;margin:12px 0}.home-target-number strong{font-size:34px;line-height:1.1}.home-target-number span{color:var(--muted);font-size:13px}.home-target .progress{margin:12px 0}.home-target p{font-size:12px;margin:8px 0 13px}.home-weak-list{display:grid;gap:8px}.home-weak-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;min-width:0}.home-weak-row b{font-size:13px;overflow-wrap:anywhere}.home-weak-row span{font-size:11px;color:var(--muted);white-space:nowrap}.home-weak-empty{padding:13px;border-radius:12px;background:var(--bg);color:var(--muted);font-size:13px}@media(max-width:650px){.home-dash-grid{grid-template-columns:1fr}.home-continue,.home-target,.home-weak{padding:16px}.home-continue .btn{width:100%}}`;
+  document.head.appendChild(css);
+  window.continueLastStudy=function(){let id=null;try{id=localStorage.getItem('medflash_last_study_deck_v1')}catch(e){}if(id&&!data.decks.some(d=>d.id===id))id=null;startReview(id||null)};
+  window.renderHomeStudyDashboard=function(){
+    const host=document.getElementById('homeStudyDashboard');if(!host)return;
+    let lastId=null;try{lastId=localStorage.getItem('medflash_last_study_deck_v1')}catch(e){}
+    const last=lastId?data.decks.find(d=>d.id===lastId):null;
+    const lastCards=last?data.cards.filter(c=>descendants(last.id).includes(c.deckId)):data.cards;
+    const dueCount=lastCards.filter(due).length;
+    const title=document.getElementById('homeContinueTitle'),meta=document.getElementById('homeContinueMeta'),btn=document.getElementById('homeContinueButton');
+    if(title)title.textContent=last?last.name:'Start a study session';
+    if(meta)meta.textContent=last?`${dueCount} due · ${lastCards.length} cards in this deck and its subdecks`:`${data.cards.filter(due).length} cards due across your library`;
+    if(btn)btn.textContent=last?'Continue this deck →':'Start studying →';
+    const target=Math.max(1,Number(prefs.target)||20),done=todayReviews(),pct=Math.min(100,done/target*100);
+    document.getElementById('homeTargetDone').textContent=done;
+    document.getElementById('homeTargetTotal').textContent='/ '+target+' cards';
+    document.getElementById('homeTargetBar').style.width=pct+'%';
+    document.getElementById('homeTargetNote').textContent=done>=target?'Daily target reached — excellent work!':`${Math.max(0,target-done)} more reviews to reach today's target`;
+    const topicMap={};
+    data.cards.forEach(c=>{const attempts=Number(c.wrongAttempts||0)+(c.status==='wrong'&&!(c.wrongAttempts||0)?1:0);if(!attempts)return;const topic=c.topic||c.tags?.[0]||'Untagged topic';topicMap[topic]=(topicMap[topic]||0)+attempts});
+    const rows=Object.entries(topicMap).sort((a,b)=>b[1]-a[1]).slice(0,4);
+    const weak=document.getElementById('homeWeakTopics');
+    if(weak)weak.innerHTML=rows.length?`<div class="home-weak-list">${rows.map(([name,n])=>`<div class="home-weak-row"><b>${esc(name)}</b><span>${n} wrong ${n===1?'attempt':'attempts'}</span></div>`).join('')}</div>`:'<div class="home-weak-empty">No weak topics recorded yet. Topics with wrong answers will appear here as you study.</div>';
+  };
+  const oldRender=render;render=function(){oldRender();renderHomeStudyDashboard()};
+  const oldStartReview=startReview;startReview=function(deckId){if(deckId){try{localStorage.setItem('medflash_last_study_deck_v1',deckId)}catch(e){}}oldStartReview(deckId);};
+  renderHomeStudyDashboard();
+})();
 
 </script></body></html>
