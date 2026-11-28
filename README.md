@@ -1,13 +1,5 @@
-# MEDFLASH v0.5
+# MEDFLASH v0.5.2
 
-Mobile-first flashcard PWA. Upload the contents of this folder to the root of the GitHub Pages repository, replacing the existing files.
+Deck question bank update. Open a deck to view All, Solved, Skipped, Wrong, and Bookmarked questions. Status is stored on each card and included in JSON backups. Review actions update the card status; solved cards remain in All Cards and can be studied again without deleting them.
 
-## v0.5 changes
-- Solved / Skip / Wrong review controls only.
-- Wrong cards are scheduled for tomorrow and added to one end-of-session retry round. A wrong answer during the retry round does not loop again.
-- Bookmark toggle on review cards.
-- Saved/Bookmarks section with Study and Remove actions.
-- Bookmark state is included in JSON export/import because it is stored on each card.
-- Existing localStorage key and IndexedDB database are retained for migration compatibility.
-
-Before replacing files, export a JSON backup. Use the same browser and do not clear site data during the update.
+Upload the contents of this folder to the repository root and commit to main. Keep using the same browser profile so existing local data remains available. Export a JSON backup before updating.
