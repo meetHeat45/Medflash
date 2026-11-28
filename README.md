@@ -36,3 +36,11 @@ The app retains the existing local storage key `medflash_mvp_v1` and existing In
 ## Validation
 
 The JavaScript syntax, manifest JSON, ZIP integrity and required archive contents are checked before delivery. A live Android device/GitHub Pages end-to-end test has not been performed. Please verify the upgrade on your device.
+
+
+## v2.2 interface updates
+- Home displays only top-level decks; nested subdecks appear beneath their parents and can be expanded/collapsed.
+- Home parent deck counts include descendant cards and due cards.
+- Study has separate parent-deck and subdeck scope selectors.
+- Bottom navigation contains Home, Library, Study and Progress only. Import/export, APKG import, Subject Library, Bookmarks and Study Tools are accessible from the profile avatar menu.
+- Existing local storage keys and card/review data are preserved. Export a JSON backup before replacing files.
